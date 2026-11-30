@@ -1,7 +1,7 @@
 /* Test Drive III: The Passion SDL3 port — entry point.
  *
  * usage: td3port [--game-dir DIR] [--scale N] [--fullscreen] [--frame-ticks N] [--sound adlib|speaker]
- *                [--car CODE] [--course CODE] [--skill N] [--check]
+ *                [--car CODE] [--course CODE] [--skill N] [--keys NAME=CODE,...] [--check]
  *   --game-dir    folder with the original game files (default: "Game" in the working directory)
  *   --scale       initial window scale: 320x240 times N (default 3)
  *   --fullscreen  start in full screen (Alt+Enter switches)
@@ -11,6 +11,9 @@
  *   --car         the car as if chosen in the game's menu: a slot's base name, e.g. CCNSX (PLAYDISK.DAT)
  *   --course      the course as if chosen in the game's menu: a scene's base name, e.g. SCENE02
  *   --skill       the skill level 1..9 as shown in the game (1-3 automatic gearbox)
+ *   --keys        PORT: key bindings, "name=code,..." for the actions not on their default keys (the launcher's
+ *                 Game settings > Key bindings; keymap.c), applied while a race runs; without it the keys are
+ *                 the original's
  *   --check       load and verify the original executable, print a summary and exit (no window)
  */
 #define SDL_MAIN_HANDLED
@@ -23,6 +26,7 @@
 #include "host.h"
 #include "mem.h"
 #include "portcfg.h"
+#include "keymap.h"
 #include "platform/vga.h"
 #include "game/game.h"
 
@@ -30,7 +34,7 @@ static int usage(const char *prog)
 {
     fprintf(stderr,
             "usage: %s [--game-dir DIR] [--scale N] [--fullscreen] [--frame-ticks N] [--sound adlib|speaker]\n"
-            "          [--car CODE] [--course CODE] [--skill N] [--check]\n", prog);
+            "          [--car CODE] [--course CODE] [--skill N] [--keys NAME=CODE,...] [--check]\n", prog);
     return 2;
 }
 
@@ -54,6 +58,10 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--car") && v) { SDL_strlcpy(portcfg.car, v, sizeof portcfg.car); i++; }
         else if (!strcmp(a, "--course") && v) { SDL_strlcpy(portcfg.course, v, sizeof portcfg.course); i++; }
         else if (!strcmp(a, "--skill") && v) { portcfg.skill = atoi(v); i++; }
+        else if (!strcmp(a, "--keys") && v) {                                            /* PORT */
+            if (!keymap_parse(v)) { fprintf(stderr, "bad --keys list: %s\n", v); return usage(argv[0]); }
+            i++;
+        }
         else if (!strcmp(a, "--check")) check = true;
         else return usage(argv[0]);
     }

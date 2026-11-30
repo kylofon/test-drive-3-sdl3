@@ -46,10 +46,12 @@ keys are listed under [Controls](#controls-from-the-original) and in the launche
 
 `Test Drive III.exe` starts the game with the options chosen in its window (`td3port/launcher/README.md`):
 
-* **Game files**: the game folder and `td3port.exe` (by default both beside the launcher).
-* **Start**: the car, course and skill level the game starts with, as if chosen in its own menus.
-* **Game speed**: timer ticks per frame while driving (default 23, see below).
-* **Sound**: AdLib / Sound Blaster or the PC speaker. **Window size** and **full screen**.
+* **Game files**: the game folder and `td3port.exe` (by default both beside the launcher), and **Play**.
+* **Game settings > Start**: the car, course and skill level the game starts with, as if chosen in its own menus.
+* **Game settings > Options**: the game speed (timer ticks per frame while driving, default 23, see below) and
+  AdLib / Sound Blaster or the PC speaker.
+* **Game settings > Graphics**: the window size and full screen.
+* **Game settings > Key bindings**: change the keys used while driving (see [Controls](#controls-from-the-original)).
 
 Settings are remembered in `%APPDATA%\Test Drive III\settings.ini`.
 
@@ -99,6 +101,7 @@ Leave out `-DTD3_LAUNCHER=ON` to build only the game.
 | `--sound adlib\|speaker` | Sound device (default: `TD3.CFG`'s, AdLib without it) |
 | `--car CODE`, `--course CODE` | Start with this car / course, e.g. `CCNSX`, `SCENE02` |
 | `--skill N` | Skill level 1–9 (1–3 automatic gearbox) |
+| `--keys NAME=CODE,...` | Key bindings from the launcher: the actions not on their own keys, e.g. `accelerate=0x11` (XT scancode; 0x100 = E0 key, 0x1000 Shift, 0x2000 Ctrl, 0x4000 Alt; 0 = no key). Applied while a race runs |
 | `--check` | Verify that `TDIII.EXE` loads, then exit without opening a window |
 
 Alt+Enter toggles full screen. The window keeps the 4:3 aspect of the original monitor.
@@ -113,6 +116,8 @@ Alt+Enter toggles full screen. The window keeps the 4:3 aspect of the original m
 * Esc: leave the race or the game. Ctrl-P pause, Ctrl-S sound, Ctrl-Q music, Ctrl-E engine sound.
 * A connected gamepad acts as the joystick: Ctrl-J joystick, Ctrl-K keyboard, Ctrl-A / Ctrl-D analog /
   digital. The mouse can steer (F7).
+* The keys above can be changed in the launcher (**Game settings > Key bindings**); the keypad's 8 2 4 6, Enter
+  + Up/Down, Esc and Alt+Enter keep their job, and the menus always use the original keys.
 
 ## Changes from original
 
@@ -127,6 +132,8 @@ Alt+Enter toggles full screen. The window keeps the 4:3 aspect of the original m
 * **Robustness:** a few spots where the original could read past its data or trap on a division overflow are
   guarded (the compass picture's run count, some 3D divisions). A Shift key released outside the window no
   longer sticks.
+* **Key bindings:** the keys used while driving can be changed in the launcher (`--keys`); the port sends the
+  game the original key for each, so the game itself is unchanged. Without `--keys` the keys are the original's.
 * Everything else, including the original's quirks and bugs, is kept on purpose.
 
 ## Layout

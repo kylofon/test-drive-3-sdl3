@@ -48,6 +48,7 @@ struct GameOptions {
     bool speaker = false;   // --sound speaker (else adlib)
     int scale = 3;          // --scale: the window is 320x240 times this
     bool fullscreen = false;  // --fullscreen
+    wxString keys;          // --keys: the keys not on their defaults (keys::Argument); empty = none
 };
 
 // Starts the game. On failure returns false and says why in `error`.

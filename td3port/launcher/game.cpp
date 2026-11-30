@@ -103,6 +103,7 @@ bool LaunchGame(const GameOptions& o, wxString& error) {
     if (!o.car.empty()) args.insert(args.end(), {"--car", o.car});
     if (!o.course.empty()) args.insert(args.end(), {"--course", o.course});
     if (o.skill > 0) args.insert(args.end(), {"--skill", wxString::Format("%d", o.skill)});
+    if (!o.keys.empty()) args.insert(args.end(), {"--keys", o.keys});
 
     std::vector<std::wstring> wide;
     for (const wxString& a : args) wide.push_back(a.ToStdWstring());

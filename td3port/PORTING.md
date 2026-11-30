@@ -16,6 +16,7 @@ tools are working reference decoders: `tools/td3res.py` (archive, LZW), `td3img.
 ```
 main.c          args, mem_load_exe(), host_init(), vga_init(), modules_init(), game_main()  (coordinator)
 portcfg.h/.c    command-line options applied inside the game (--car/--course/--skill/--sound) (coordinator)
+keymap.h/.c     PORT: key bindings (--keys): physical keys remapped to the original's while a race runs (coordinator)
 launcher/       the wxWidgets launcher "Test Drive III" (-DTD3_LAUNCHER=ON, launcher/README.md)  (coordinator)
 mem.h/.c        real-mode memory: TDIII.EXE image at segment 0x1000, DGROUP 0x2BE4, heap above,
                 VGA page 0 at A000:0000                                                       (coordinator)
@@ -88,6 +89,12 @@ to the host through `host.h`. Each module declares its API in its own header.
 * SDL key events arrive as the XT byte stream (E0/E1 prefixes included) through
   `host_set_kbd_handler`; the platform keyboard module implements `kbd_isr` (0c1c:0e98) on top of it,
   including the synthetic `FA` after its LED command (platform.md 4.4.1).
+* Key bindings (`/* PORT: */`, not in the original): with `--keys` (the launcher's Game settings > Key bindings),
+  `host.c` passes each key through `keymap_map` (`keymap.c`) before building the XT bytes. While a race runs
+  (`race_run` turns it on, off when the leg is left) a physical key bound to an action is sent as that action's
+  original key, with the modifiers it needs pressed or released around it; an original key whose action moved
+  elsewhere is dropped; message boxes (`message_box`), menus and name entry get the keys unchanged. The game code
+  only ever sees its own keys. Without `--keys` nothing is remapped.
 * Mouse: `host_mouse_read` / `host_mouse_motion` replace INT 33h. Joystick: `host_joy_read` (gamepad)
   replaces port 201h with synthesised counts (platform.md 4.4.3).
 

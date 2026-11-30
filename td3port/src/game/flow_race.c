@@ -1,6 +1,7 @@
 /* Game flow (game_flow.md §4.13-4.14): race_run (one leg: stage load, the frame loop, surface events, the
  * frame pacing), the car reset at a leg (re)start and the stage / leg map loaders. Segment 0792. */
 #include "game/game.h"
+#include "keymap.h"
 
 /* 0792:000c race_run — game_flow.md §4.13 (verified) */
 void race_run(void)
@@ -8,6 +9,7 @@ void race_run(void)
     u16 frame_start;
 
     DSB(DS_frozen) = 0;
+    keymap_race(true);                                     /* PORT: key bindings while racing */
     playdisk_verify();
     DSB(DS_prev_external_view) = 0;
     DSB(DS_external_panel_on) = 0;
@@ -34,6 +36,7 @@ void race_run(void)
     for (;;) {
         u16 now = DSW(DS_tick_count);                          /* the pacing reference (iVar2) */
         if (DSW(DS_race_state) == 3) {                         /* leave */
+            keymap_race(false);                                /* PORT: key bindings */
             if (DSB(DS_race_computer_cars) != 0) opponent_times_finalize();
             DSB(DS_shake) = 1;
             screen_shake_step();
